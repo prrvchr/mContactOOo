@@ -29,20 +29,17 @@
 
 import unohelper
 
-from com.sun.star.logging.LogLevel import SEVERE
-
 from com.sun.star.lang import XServiceInfo
 
 from com.sun.star.awt import XContainerWindowEventHandler
 
-from mcontact import OptionsManager
+from mcontact.options.optionsmanager import OptionsManager
 
-from mcontact import getLogger
+from mcontact.logger.decorator import log_exception
 
-from mcontact import g_identifier
-from mcontact import g_defaultlog
+from mcontact.logger.helper import getLogger
 
-import traceback
+from mcontact.configuration import g_defaultlog
 
 # pythonloader looks for a static g_ImplementationHelper variable
 g_ImplementationHelper = unohelper.ImplementationHelper()
@@ -59,30 +56,23 @@ class OptionsHandler(unohelper.Base,
         self._logger = getLogger(ctx, g_defaultlog)
 
     # XContainerWindowEventHandler
+    @log_exception(30101, default=False)
     def callHandlerMethod(self, window, event, method):
-        try:
-            handled = False
-            if method == 'external_event':
-                if event == 'initialize':
-                    self._manager = OptionsManager(self._ctx, self._logger, window)
-                    handled = True
-                elif event == 'ok':
-                    self._manager.saveSetting()
-                    handled = True
-                elif event == 'back':
-                    self._manager.loadSetting()
-                    handled = True
-            elif method == 'ViewData':
-                self._manager.viewData()
+        handled = False
+        if method == 'external_event':
+            if event == 'initialize':
+                self._manager = OptionsManager(self._ctx, window, self._logger)
                 handled = True
-            return handled
-        except Exception as e:
-            print("OptionsHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
-            self._logger.logprb(SEVERE, 'OptionsHandler', 'callHandlerMethod()', 201, e, traceback.format_exc())
+            elif event == 'ok':
+                self._manager.saveSetting()
+                handled = True
+            elif event == 'back':
+                self._manager.loadSetting()
+                handled = True
+        return handled
 
     def getSupportedMethodNames(self):
-        return ('external_event',
-                'ViewData')
+        return ('external_event', )
 
     # XServiceInfo
     def supportsService(self, service):
@@ -93,6 +83,7 @@ class OptionsHandler(unohelper.Base,
 
     def getSupportedServiceNames(self):
         return g_ImplementationHelper.getSupportedServiceNames(g_ImplementationName)
+
 
 g_ImplementationHelper.addImplementation(OptionsHandler,                  # UNO object class
                                          g_ImplementationName,            # Implementation name
