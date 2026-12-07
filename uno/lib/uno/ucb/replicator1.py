@@ -41,10 +41,10 @@ from com.sun.star.ucb.ContentProperties import TITLE  # noqa
 from com.sun.star.ucb.ContentProperties import CONTENT  # noqa
 from com.sun.star.ucb.ContentProperties import TRASHED  # noqa
 
-from .unotool import getConfiguration
+from .unotool.helper import getConfiguration
 
-from .dbtool import currentDateTimeInTZ
-from .dbtool import getDateTimeToString
+from .dbtool.helper import currentDateTimeInTZ
+from .dbtool.helper import getDateTimeToString
 
 from .database import DataBase
 
@@ -277,7 +277,7 @@ class Replicator(Thread):
         return len(user.Token) == 0
 
     def _getReplicateTimeout(self):
-        timeout = self._config.getByName('ReplicateTimeout')
+        timeout = self._config.getByName('ReplicatorTimeout')
         return timeout
 
     def _getPolicy(self):

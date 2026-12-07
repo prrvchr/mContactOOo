@@ -27,11 +27,19 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from .card.base.user import User as UserBase
+g_protocol = 'juda:hsqldb:'
+g_folder = 'hsqldb'
+g_jar = 'hsqldb.jar'
+g_class = 'org.hsqldb.jdbcDriver'
+g_version = '2.7.4'
 
+# XXX: If we want to be able to create DataBase we need to get some
+# XXX: DriverPropertyInfo from the driver. Here is the necessary information
+g_drvinfos = {'AutoIncrementCreation': lambda x: x.Value,
+              'RowVersionCreation': lambda x: x.Choices,
+              'TypeInfoSettings': lambda x: x.Choices,
+              'TablePrivilegesSettings': lambda x: x.Choices}
 
-class User(UserBase):
-    def __init__(self, ctx, provider, database, /, url, server, name, token, new):  # noqa
-        metadata, arguments = database.selectUser(server, name)
-        request = provider.getRequest(url, name)
-        super().__init__(ctx, request, metadata, arguments, token, new)
+g_catalog = 'PUBLIC'
+g_schema = 'PUBLIC'
+g_dotcode = 183

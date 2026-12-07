@@ -31,10 +31,10 @@ from ...setup.setupstate import SetupState
 
 from ...dbinit import getDataSourceUrl
 
-from ...unotool import getConfiguration
-from ...unotool import getResourceLocation
-from ...unotool import getSimpleFile
-from ...unotool import getStringResource
+from ...unotool.helper import getConfiguration
+from ...unotool.helper import getResourceLocation
+from ...unotool.helper import getSimpleFile
+from ...unotool.helper import getStringResource
 
 from ...config.configuration import g_sep
 
@@ -77,7 +77,7 @@ class OptionModel():
 
     @property
     def _Timeout(self):
-        timeout = self._config.getByName('ReplicateTimeout')
+        timeout = self._config.getByName('ReplicatorTimeout')
         return timeout // self._factors['Timeout']
 
     @property
@@ -184,7 +184,7 @@ class OptionModel():
 
     def _setTimeout(self, timeout):
         if timeout != self._Timeout:
-            self._config.replaceByName('ReplicateTimeout', timeout * self._factors['Timeout'])
+            self._config.replaceByName('ReplicatorTimeout', timeout * self._factors['Timeout'])
 
     def _setDownload(self, setting):
         if setting != self._Download:
